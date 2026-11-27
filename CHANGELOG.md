@@ -6,6 +6,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The active download count is a small badge on the bar icon's corner instead of a
+  number beside it, so the icon no longer widens the bar while something downloads.
+
 ## [v0.1.4] - 2026-12-05
 
 ### Security
