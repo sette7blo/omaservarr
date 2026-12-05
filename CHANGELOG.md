@@ -6,6 +6,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v0.1.5] - 2026-12-05
+
 ### Changed
 - The active download count is a small badge on the bar icon's corner instead of a
   number beside it, so the icon no longer widens the bar while something downloads.
@@ -83,7 +85,8 @@ project uses [Semantic Versioning](https://semver.org/).
   until you remove them.
 - The manifest names a Monero address for tips (`"funding": { "monero": "..." }`).
 
-[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.5...HEAD
+[v0.1.5]: https://github.com/sette7blo/omaservarr/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/sette7blo/omaservarr/compare/v0.1.3...v0.1.4
 [v0.1.3]: https://github.com/sette7blo/omaservarr/compare/v0.1.2...v0.1.3
 [v0.1.2]: https://github.com/sette7blo/omaservarr/compare/v0.1.1...v0.1.2

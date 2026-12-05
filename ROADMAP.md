@@ -2,7 +2,8 @@
 
 ## Where we are
 
-v0.1.4 released 2026-12-05 (marketplace review: each batch of API keys gets its own
+v0.1.5 released 2026-12-05 (download count as a corner badge on the bar icon). v0.1.4 the
+same day (marketplace review: each batch of API keys gets its own
 header files; text fields guarded against clipboard reads). Listed on the Omarchy
 marketplace since 2026-11-18; later versions go through a verify request there. Installs
 with `omarchy plugin add`; the Omarchy menu entries were dropped. Reads Sonarr, Radarr and
