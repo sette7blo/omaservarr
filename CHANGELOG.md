@@ -12,6 +12,8 @@ project uses [Semantic Versioning](https://semver.org/).
   plugin drops a key whose address changed in the connection file from outside (the
   installer or an editor) and writes that back, so the key is never sent to the new
   server without being entered again in Settings. Reported in the marketplace review.
+- When no service is left configured, the old curl header files are removed from the
+  cache instead of staying until the next save.
 
 ## [v0.1.6] - 2026-12-05
 

@@ -131,6 +131,8 @@ Item {
     root.reqQueue = []
     var ids = root.configuredIds
     root.headerPending = ids.length
+    // Nothing left to write: no batch will finish to prune the old files.
+    if (!ids.length) root.pruneHeaders()
     for (var i = 0; i < ids.length; i++) {
       enqueueWrite(root.cacheDir, Model.headerFileName(ids[i], root.headerTag),
         Model.headerText(root.connection[ids[i]].apiKey), "headers:" + root.headerGen)
