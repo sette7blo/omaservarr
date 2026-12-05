@@ -179,6 +179,21 @@ function sameConnection(a, b) {
   return serializeConnection(a) === serializeConnection(b)
 }
 
+// A saved key belongs to the address it was saved with. When the file changes
+// from outside (the installer, an editor) and a service's address moves while
+// its key stays, the key is dropped rather than sent to the new address; the
+// Settings view then asks for it again.
+function keepKeysWithAddress(prev, next) {
+  var before = cleanConnection(prev)
+  var after = cleanConnection(next)
+  for (var i = 0; i < SERVICES.length; i++) {
+    var id = SERVICES[i].id
+    if (after[id].apiKey && after[id].apiKey === before[id].apiKey && after[id].baseUrl !== before[id].baseUrl)
+      after[id].apiKey = ""
+  }
+  return after
+}
+
 // ----- Requests -----------------------------------------------------------
 
 var FAST_KINDS = ["queue", "health"]
@@ -1044,6 +1059,7 @@ if (typeof module !== "undefined" && module.exports) {
     parseConnection: parseConnection, serializeConnection: serializeConnection,
     mergeConnection: mergeConnection, isHttpUrl: isHttpUrl, isValidKey: isValidKey,
     isConfigured: isConfigured, configuredIds: configuredIds, sameConnection: sameConnection,
+    keepKeysWithAddress: keepKeysWithAddress,
     apiUrl: apiUrl, requestPath: requestPath, requestFilter: requestFilter,
     headerText: headerText, headerFileName: headerFileName, pruneHeadersCmd: pruneHeadersCmd, fetchCmd: fetchCmd, probeCmd: probeCmd,
     splitResponse: splitResponse, utf8ByteLength: utf8ByteLength,
