@@ -256,8 +256,27 @@ function headerText(apiKey) {
   return "X-Api-Key: " + cleanKey(apiKey) + "\nAccept: application/json\n"
 }
 
-function headerFileName(id) {
-  return "header-" + String(id || "") + ".txt"
+// Each batch of keys gets new files, named by its tag. A request carries the
+// path of its own batch, so a file it has yet to open is never rewritten with
+// another service's key or address.
+function headerFileName(id, tag) {
+  var t = String(tag || "")
+  return "header-" + String(id || "") + (/^[a-z0-9]+$/.test(t) ? "-" + t : "") + ".txt"
+}
+
+// Deletes the header files of every batch but `tag`. A request still waiting
+// to open one of them then fails, which sends nothing.
+function pruneHeadersCmd(dir, tag) {
+  var t = String(tag || "")
+  if (!/^[a-z0-9]+$/.test(t)) return ["sh", "-c", "exit 1"]
+  return ["sh", "-c",
+    "dir=$1; tag=$2\n"
+      + "[ -d \"$dir\" ] && [ ! -L \"$dir\" ] || exit 1\n"
+      + "for f in \"$dir\"/header-*.txt; do\n"
+      + "  case \"$f\" in *-\"$tag\".txt) ;; *) [ -f \"$f\" ] && rm -f -- \"$f\" ;; esac\n"
+      + "done\n"
+      + "exit 0\n",
+    "omaservarr-prune", String(dir || ""), t]
 }
 
 // Every request that carries a key starts curl this way. -q must come first:
@@ -1026,7 +1045,7 @@ if (typeof module !== "undefined" && module.exports) {
     mergeConnection: mergeConnection, isHttpUrl: isHttpUrl, isValidKey: isValidKey,
     isConfigured: isConfigured, configuredIds: configuredIds, sameConnection: sameConnection,
     apiUrl: apiUrl, requestPath: requestPath, requestFilter: requestFilter,
-    headerText: headerText, headerFileName: headerFileName, fetchCmd: fetchCmd, probeCmd: probeCmd,
+    headerText: headerText, headerFileName: headerFileName, pruneHeadersCmd: pruneHeadersCmd, fetchCmd: fetchCmd, probeCmd: probeCmd,
     splitResponse: splitResponse, utf8ByteLength: utf8ByteLength,
     ensurePrivateDirsCmd: ensurePrivateDirsCmd, atomicWriteCmd: atomicWriteCmd,
     CURL_SAFE: CURL_SAFE, PROBE_MAX_BYTES: PROBE_MAX_BYTES,

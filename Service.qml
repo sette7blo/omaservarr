@@ -45,6 +45,7 @@ Item {
   property bool dirsReady: false
   property bool headersReady: false
   property int headerGen: 0
+  property string headerTag: ""
   property int headerPending: 0
   property bool headerFailed: false
   property var writeQueue: []
@@ -119,15 +120,19 @@ Item {
   // Polling waits until every file of the newest batch is written. One failed
   // write keeps it stopped, since that file may still hold an older key that
   // must not go to a newly saved address.
+  // Every batch is written to new files (see Model.headerFileName), so a
+  // request already started keeps the key that belongs to its address.
   function refreshHeaders() {
     if (!root.dirsReady) return
     root.headersReady = false
     root.headerGen += 1
+    root.headerTag = Date.now().toString(36) + "g" + root.headerGen
     root.headerFailed = false
+    root.reqQueue = []
     var ids = root.configuredIds
     root.headerPending = ids.length
     for (var i = 0; i < ids.length; i++) {
-      enqueueWrite(root.cacheDir, Model.headerFileName(ids[i]),
+      enqueueWrite(root.cacheDir, Model.headerFileName(ids[i], root.headerTag),
         Model.headerText(root.connection[ids[i]].apiKey), "headers:" + root.headerGen)
     }
   }
@@ -138,8 +143,16 @@ Item {
     root.headerPending -= 1
     if (root.headerPending > 0 || root.headerFailed) return
     root.headersReady = true
+    root.pruneHeaders()
     root.forcePoll(true)
     if (root.panelOpen) root.ensureLibrary(false)
+  }
+
+  function pruneHeaders() {
+    if (pruneProc.running) { pruneProc.again = true; return }
+    pruneProc.again = false
+    pruneProc.command = Model.pruneHeadersCmd(root.cacheDir, root.headerTag)
+    pruneProc.running = true
   }
 
   // --- HTTP request queue --------------------------------------------------
@@ -152,7 +165,8 @@ Item {
     var path = Model.requestPath(id, kind, opts)
     if (!path) return
     root.reqQueue = root.reqQueue.concat([{
-      id: id, kind: kind, opts: opts,
+      id: id, kind: kind, opts: opts, gen: root.headerGen,
+      header: root.cacheDir + "/" + Model.headerFileName(id, root.headerTag),
       url: Model.apiUrl(root.connection[id].baseUrl, path),
       filter: Model.requestFilter(id, kind)
     }])
@@ -208,7 +222,7 @@ Item {
     root.reqQueue = root.reqQueue.slice(1)
     root.currentReq = next
     root.busy = true
-    apiProc.command = Model.fetchCmd(root.cacheDir + "/" + Model.headerFileName(next.id), next.url, next.filter)
+    apiProc.command = Model.fetchCmd(next.header, next.url, next.filter)
     apiProc.running = true
   }
 
@@ -301,6 +315,15 @@ Item {
   }
 
   Process {
+    id: pruneProc
+    property bool again: false
+    running: false
+    onExited: function(code) {
+      if (again) Qt.callLater(root.pruneHeaders)
+    }
+  }
+
+  Process {
     id: apiProc
     running: false
     stdout: StdioCollector { id: apiOut; waitForEnd: true }
@@ -308,7 +331,8 @@ Item {
       var raw = String(apiOut.text || "")
       var req = root.currentReq
       root.currentReq = null
-      if (req && Model.isConfigured(root.connection, req.id)) {
+      // An answer from before a connection change says nothing about the new one.
+      if (req && req.gen === root.headerGen && Model.isConfigured(root.connection, req.id)) {
         if (code !== 0) {
           root.snapshot = Model.applyFailure(root.snapshot, req.id, "unreachable",
             code === 90 ? "Unreadable response" : "curl exit " + code)
