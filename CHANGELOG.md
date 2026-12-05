@@ -7,12 +7,17 @@ project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Security
-
 - Changing a service's address and key no longer lets a request that had already
   started send the new key to the old address. Each set of keys is written to new
   header files, a request keeps the file of the address it was started for, and older
   files are deleted once the new ones are written. Answers from before the change are
   ignored. Reported in the marketplace review.
+
+### Fixed
+- The address, key and number fields in Settings and the library filter stay read-only until
+  they have keyboard focus. Qt reads the clipboard on every clipboard change for each editable
+  text field, so a slow or oversized clipboard offer from another app could stall the shell
+  while the panel was open; now only the field being typed in does that.
 
 ## [v0.1.3] - 2026-11-20
 
