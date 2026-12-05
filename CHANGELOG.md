@@ -6,6 +6,17 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- Pasting into the address, key, number and filter fields no longer reads the
+  clipboard inside the shell. Ctrl+V and Shift+Insert run `wl-paste` as a separate
+  process, stopped after 2 seconds and 4096 bytes, so a slow or endless clipboard
+  offer cannot stall the shell; pasted text is kept to one line. Middle-click paste
+  and the right-click menu are off in these fields. Reported in the marketplace review.
+
+### Changed
+- The refresh and days-ahead settings are plain number fields: type a value or use
+  Up and Down. A value out of range snaps to the nearest limit when you leave the field.
+
 ## [v0.1.5] - 2026-12-05
 
 ### Changed
