@@ -209,7 +209,7 @@ Column {
   PanelSeparator { foreground: root.foreground }
 
   // ---- Refresh ----
-  NumberField {
+  GuardedNumberField {
     id: pollField
     width: parent.width
     label: "Refresh every (seconds)"
@@ -220,11 +220,9 @@ Column {
     accent: root.accent
     fontFamily: root.fontFamily
     onModified: function(v) { root.edited = true; pollField.value = v }
-    // Editable only while focused, like GuardedTextField.
-    field.editable: pollField.field.activeFocus
   }
 
-  NumberField {
+  GuardedNumberField {
     id: daysField
     width: parent.width
     label: "Upcoming: days ahead"
@@ -235,8 +233,6 @@ Column {
     accent: root.accent
     fontFamily: root.fontFamily
     onModified: function(v) { root.edited = true; daysField.value = v }
-    // Editable only while focused, like GuardedTextField.
-    field.editable: daysField.field.activeFocus
   }
 
   PanelSeparator { foreground: root.foreground }
