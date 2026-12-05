@@ -6,6 +6,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v0.1.6] - 2026-12-05
+
 ### Security
 - Pasting into the address, key, number and filter fields no longer reads the
   clipboard inside the shell. Ctrl+V and Shift+Insert run `wl-paste` as a separate
@@ -96,7 +98,8 @@ project uses [Semantic Versioning](https://semver.org/).
   until you remove them.
 - The manifest names a Monero address for tips (`"funding": { "monero": "..." }`).
 
-[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.6...HEAD
+[v0.1.6]: https://github.com/sette7blo/omaservarr/compare/v0.1.5...v0.1.6
 [v0.1.5]: https://github.com/sette7blo/omaservarr/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/sette7blo/omaservarr/compare/v0.1.3...v0.1.4
 [v0.1.3]: https://github.com/sette7blo/omaservarr/compare/v0.1.2...v0.1.3
