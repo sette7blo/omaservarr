@@ -6,6 +6,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v0.1.7] - 2026-12-05
+
 ### Security
 - An API key stays with the address it was saved with. `install.sh --*-url` clears a
   service's saved key when it changes that service's address, and says so. The running
@@ -107,7 +109,8 @@ project uses [Semantic Versioning](https://semver.org/).
   until you remove them.
 - The manifest names a Monero address for tips (`"funding": { "monero": "..." }`).
 
-[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/sette7blo/omaservarr/compare/v0.1.7...HEAD
+[v0.1.7]: https://github.com/sette7blo/omaservarr/compare/v0.1.6...v0.1.7
 [v0.1.6]: https://github.com/sette7blo/omaservarr/compare/v0.1.5...v0.1.6
 [v0.1.5]: https://github.com/sette7blo/omaservarr/compare/v0.1.4...v0.1.5
 [v0.1.4]: https://github.com/sette7blo/omaservarr/compare/v0.1.3...v0.1.4
