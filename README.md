@@ -61,7 +61,8 @@ installed unless you ask for them.
 - A TV icon. It is dimmed until a service is connected, takes the accent
   colour while something is downloading and the urgent colour when a service
   is down or reports an error.
-- The number of active downloads is shown next to the icon.
+- The number of active downloads shows as a small badge on the icon's
+  corner (9+ above nine).
 - The tooltip gives the totals: downloading, waiting, warnings.
 - **Left-click** opens the panel, **middle-click** refreshes,
   **right-click** opens this README.
@@ -164,7 +165,7 @@ Lidarr.
 ```
 manifest.json              Plugin manifest (kinds: service, bar-widget)
 Service.qml                Background poller and connection store
-BarWidget.qml              The bar icon and download count
+BarWidget.qml              The bar icon and download badge
 Panel.qml                  The panel: tabs, list, library filter
 RowItem.qml                One row of the list
 SettingsView.qml           Addresses, API keys and refresh settings

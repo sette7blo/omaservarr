@@ -80,21 +80,10 @@ BarWidget {
     }
   }
 
-  TextMetrics {
-    id: countMetrics
-    font.family: button.fontFamily
-    font.pixelSize: button.fontSize
-    text: button.labelText
-  }
-
   BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    // The slot is sized for a lone icon; widen it while the count shows.
-    fixedWidth: vertical ? -1
-      : slotSize + (labelText !== "" ? Math.ceil(countMetrics.width) + Style.space(4) : 0)
-    labelText: root.configured && root.downloading > 0 ? String(root.downloading) : ""
     tooltipText: root.statusTooltip
     iconComponent: Component {
       TvIcon {
@@ -116,6 +105,36 @@ BarWidget {
       } else if (buttonCode === Qt.RightButton) {
         Util.execArgv(["xdg-open", root.pluginDir + "/README.md"])
       }
+    }
+  }
+
+  // Active download count as a small badge on the icon's corner, so the slot
+  // keeps the width of a lone icon.
+  Rectangle {
+    id: countBadge
+    visible: root.configured && root.downloading > 0
+    anchors.top: button.top
+    anchors.right: button.right
+    z: 10
+
+    readonly property string countText: root.downloading > 9 ? "9+" : String(root.downloading)
+
+    implicitWidth: Math.max(Style.space(14), badgeLabel.implicitWidth + Style.space(6))
+    implicitHeight: Style.space(14)
+    radius: height / 2
+    color: root.level === "error" ? Commons.Color.urgent : Commons.Color.accent
+    border.width: 1
+    border.color: root.bar ? root.bar.background : "transparent"
+
+    Text {
+      id: badgeLabel
+      anchors.centerIn: parent
+      text: countBadge.countText
+      textFormat: Text.PlainText
+      color: "white"
+      font.family: root.bar ? root.bar.fontFamily : Style.font.family
+      font.pixelSize: Style.font.caption * 0.85
+      font.bold: true
     }
   }
 }
