@@ -34,7 +34,8 @@ Usage: $0 [--sonarr-url URL] [--radarr-url URL] [--lidarr-url URL] [--skills] [-
        $0 --skills-status
 
 The --*-url options pre-fill the addresses the plugin and the omaservarr CLI
-share. API keys are entered in the plugin's Settings view.
+share. API keys are entered in the plugin's Settings view; changing a saved
+address clears that service's key, so it is never sent to the new address.
 --skills    also links the agent skills into the agent homes that exist
             (~/.agents, ~/.claude, ~/.codex, ~/.copilot). Never done without
             this option. uninstall.sh --skills removes them again.
@@ -104,6 +105,8 @@ ours() {
 
 # Addresses live with the API keys in the connection file, which the plugin's
 # Settings view also writes. Only touch it when a --*-url option is given.
+# A key belongs to the address it was saved with: when an address changes, that
+# service's key is cleared, so it is never sent to the new address unasked.
 write_connection() {
   local name any=false
   for name in sonarr radarr lidarr; do
@@ -116,16 +119,33 @@ write_connection() {
   fi
   mkdir -p "$CONNECTION_DIR"
   chmod 700 "$CONNECTION_DIR"
-  local tmp
+  local tmp old cleared name
+  local program='
+    def norm: tostring | gsub("^\\s+|\\s+$"; "") | sub("/+$"; "");
+    def moved($name; $url): $url != "" and ((.[$name].baseUrl // "") | norm) != ($url | norm);
+    def given: ["sonarr", $sonarr], ["radarr", $radarr], ["lidarr", $lidarr];'
+  if [[ -s "$CONNECTION_FILE" ]]; then old="$(cat "$CONNECTION_FILE")"; else old='{}'; fi
   tmp="$(mktemp -p "$CONNECTION_DIR" .tmp.XXXXXX)"
-  if [[ -s "$CONNECTION_FILE" ]]; then cat "$CONNECTION_FILE"; else echo '{}'; fi \
-    | jq --arg sonarr "${URLS[sonarr]}" --arg radarr "${URLS[radarr]}" --arg lidarr "${URLS[lidarr]}" '
-        reduce (["sonarr", $sonarr], ["radarr", $radarr], ["lidarr", $lidarr]) as [$name, $url] (.;
+  # Fails closed: a file jq cannot read is not rewritten.
+  if ! printf '%s' "$old" \
+    | jq --arg sonarr "${URLS[sonarr]}" --arg radarr "${URLS[radarr]}" --arg lidarr "${URLS[lidarr]}" "$program"'
+        reduce given as [$name, $url] (.;
           .[$name] = ({baseUrl: "", apiKey: ""} + (.[$name] // {}))
-          | if $url != "" then .[$name].baseUrl = $url else . end)' > "$tmp"
+          | if moved($name; $url) then .[$name].baseUrl = $url | .[$name].apiKey = "" else . end)' > "$tmp"; then
+    rm -f "$tmp"
+    log "could not read $CONNECTION_FILE; left it as it is"
+    return 0
+  fi
+  cleared="$(printf '%s' "$old" \
+    | jq -r --arg sonarr "${URLS[sonarr]}" --arg radarr "${URLS[radarr]}" --arg lidarr "${URLS[lidarr]}" "$program"'
+        . as $c | given as [$name, $url]
+        | select(($c[$name].apiKey // "" | tostring) != "" and ($c | moved($name; $url))) | $name')"
   chmod 600 "$tmp"
   mv -f "$tmp" "$CONNECTION_FILE"
   log "set addresses in $CONNECTION_FILE"
+  for name in $cleared; do
+    log "cleared the $name API key: its address changed, so enter the key again in Settings"
+  done
 }
 
 linked_to() {

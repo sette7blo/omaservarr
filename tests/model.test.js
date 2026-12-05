@@ -37,6 +37,52 @@ test("connection file round-trips and ignores junk", () => {
   assert.ok(M.sameConnection(M.parseConnection(M.serializeConnection(merged)), merged))
 })
 
+test("a key changed from outside stays only with the address it was saved with", () => {
+  const key = "0123456789abcdef"
+  const saved = M.parseConnection(JSON.stringify({
+    sonarr: { baseUrl: "http://a:8989", apiKey: key },
+    radarr: { baseUrl: "http://r:7878", apiKey: key }
+  }))
+  // Address moved, key kept: dropped. Address moved with a new key: kept.
+  const next = M.keepKeysWithAddress(saved, {
+    sonarr: { baseUrl: "http://evil:8989", apiKey: key },
+    radarr: { baseUrl: "http://r2:7878", apiKey: "fedcba9876543210" }
+  })
+  assert.equal(next.sonarr.apiKey, "")
+  assert.equal(next.sonarr.baseUrl, "http://evil:8989")
+  assert.equal(next.radarr.apiKey, "fedcba9876543210")
+  assert.deepEqual(M.configuredIds(next), ["radarr"])
+  // Same address (trailing slash only): unchanged. First load: unchanged.
+  assert.ok(M.sameConnection(M.keepKeysWithAddress(saved, { sonarr: { baseUrl: "http://a:8989/", apiKey: key },
+    radarr: saved.radarr }), saved))
+  assert.ok(M.sameConnection(M.keepKeysWithAddress(M.emptyConnection(), saved), saved))
+})
+
+test("install.sh clears a saved key when it changes that service's address", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "omaservarr-install-"))
+  try {
+    const file = path.join(home, ".local/state/omarchy/omaservarr/credentials.json")
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, JSON.stringify({
+      sonarr: { baseUrl: "http://a:8989/", apiKey: "0123456789abcdef" },
+      radarr: { baseUrl: "http://r:7878", apiKey: "fedcba9876543210" }
+    }))
+    // Stubs, so the test never validates or rescans in a real shell.
+    const bin = path.join(home, "stub-bin")
+    fs.mkdirSync(bin)
+    for (const name of ["omarchy", "omarchy-shell"]) fs.writeFileSync(path.join(bin, name), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+    const env = { HOME: home, PATH: bin + ":" + process.env.PATH }
+    execFileSync("bash", [path.join(__dirname, "../install.sh"), "--no-enable",
+      "--sonarr-url", "http://a:8989", "--radarr-url", "http://evil:7878"], { env, stdio: "pipe" })
+    const conn = JSON.parse(fs.readFileSync(file, "utf8"))
+    assert.equal(conn.sonarr.apiKey, "0123456789abcdef")
+    assert.deepEqual(conn.radarr, { baseUrl: "http://evil:7878", apiKey: "" })
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
 test("addresses and keys that could break out of a header are rejected", () => {
   assert.ok(!M.isHttpUrl("file:///etc/passwd"))
   assert.ok(!M.isHttpUrl("http://host/\"quote"))
