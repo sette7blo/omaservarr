@@ -415,3 +415,28 @@ test("the CLI ignores the curlrc and does not follow a redirect", async () => {
     assert.ok(seen.every(s => s.url.indexOf("/elsewhere") !== 0))
   } finally { server.close(); fs.rmSync(home, { recursive: true, force: true }) }
 })
+
+test("each header batch has its own files and older batches are pruned", () => {
+  assert.equal(M.headerFileName("sonarr"), "header-sonarr.txt")
+  assert.equal(M.headerFileName("sonarr", "mabc1g2"), "header-sonarr-mabc1g2.txt")
+  assert.equal(M.headerFileName("sonarr", "../x"), "header-sonarr.txt")
+  assert.deepEqual(M.pruneHeadersCmd("/tmp", "a b"), ["sh", "-c", "exit 1"])
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "omaservarr-prune-"))
+  try {
+    const names = ["header-sonarr.txt", "header-sonarr-old1.txt", "header-radarr-old1.txt",
+      "header-sonarr-new2.txt", "header-radarr-new2.txt", "credentials.json", "header-lidarr-new2.txt.bak"]
+    for (const name of names) fs.writeFileSync(path.join(dir, name), "x")
+    fs.mkdirSync(path.join(dir, "header-dir-old1.txt"))
+    const cmd = M.pruneHeadersCmd(dir, "new2")
+    execFileSync(cmd[0], cmd.slice(1))
+    assert.deepEqual(fs.readdirSync(dir).sort(), ["credentials.json", "header-dir-old1.txt",
+      "header-lidarr-new2.txt.bak", "header-radarr-new2.txt", "header-sonarr-new2.txt"])
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "omaservarr-prune-empty-"))
+    const again = M.pruneHeadersCmd(empty, "new2")
+    execFileSync(again[0], again.slice(1))
+    fs.rmSync(empty, { recursive: true })
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

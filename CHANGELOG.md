@@ -6,6 +6,14 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Changing a service's address and key no longer lets a request that had already
+  started send the new key to the old address. Each set of keys is written to new
+  header files, a request keeps the file of the address it was started for, and older
+  files are deleted once the new ones are written. Answers from before the change are
+  ignored. Reported in the marketplace review.
+
 ## [v0.1.3] - 2026-11-20
 
 ### Fixed
