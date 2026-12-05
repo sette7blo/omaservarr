@@ -2,16 +2,17 @@
 
 ## Where we are
 
-First working version, on GitHub since 2026-11-15, not yet released. Installs with
-`omarchy plugin add`; the Omarchy menu entries were dropped. Reads Sonarr, Radarr and
+v0.1.4 released 2026-12-05 (marketplace review: each batch of API keys gets its own
+header files; text fields guarded against clipboard reads). Listed on the Omarchy
+marketplace since 2026-11-18; later versions go through a verify request there. Installs
+with `omarchy plugin add`; the Omarchy menu entries were dropped. Reads Sonarr, Radarr and
 Lidarr; the only write path is the `omaservarr-add` agent skill.
 
 ## Next, in order
 
 1. Check every tab against real Sonarr, Radarr and Lidarr data and fix what the fixtures
    in `tests/` got wrong.
-2. Release v0.1.0.
-3. Translations: move the panel strings into `i18n/en.json`.
+2. Translations: move the panel strings into `i18n/en.json`.
 
 ## Ideas, not scheduled
 
