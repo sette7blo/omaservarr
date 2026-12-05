@@ -402,7 +402,12 @@ Item {
     printErrors: false
     onLoaded: {
       root.connectionLoaded = true
-      var next = Model.parseConnection(text())
+      var loaded = Model.parseConnection(text())
+      var next = Model.keepKeysWithAddress(root.connection, loaded)
+      // Write the dropped key back, so the CLI and the next start see it too.
+      // A queued write is newer than what was read, so it is left to win.
+      if (!Model.sameConnection(next, loaded) && !root.writeQueue.length && !secretProc.running)
+        root.enqueueWrite(root.stateDir, "credentials.json", Model.serializeConnection(next), "connection")
       if (Model.sameConnection(next, root.connection)) {
         if (!root.headersReady && !root.writeQueue.length && !secretProc.running) root.refreshHeaders()
       } else {

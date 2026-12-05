@@ -41,6 +41,10 @@ addresses:
              --lidarr-url http://media:8686
 ```
 
+An API key stays with the address it was saved with: when one of these options
+changes a saved address, that service's key is cleared and the Settings view asks
+for it again. The running plugin does the same when the address changes in the file.
+
 `--no-enable` links everything but leaves the bar widget for you to enable.
 `--skills` also links the [agent skills](#agent-skills), which are never
 installed unless you ask for them.

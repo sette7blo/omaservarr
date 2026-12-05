@@ -6,6 +6,13 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- An API key stays with the address it was saved with. `install.sh --*-url` clears a
+  service's saved key when it changes that service's address, and says so. The running
+  plugin drops a key whose address changed in the connection file from outside (the
+  installer or an editor) and writes that back, so the key is never sent to the new
+  server without being entered again in Settings. Reported in the marketplace review.
+
 ## [v0.1.6] - 2026-12-05
 
 ### Security
